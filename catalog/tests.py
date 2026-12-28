@@ -1,6 +1,6 @@
 from django.test import TestCase
 
-from catalog.models import Era, Item, MusicLabel, Report
+from catalog.models import Category, Era, Item, MusicLabel, Report
 
 
 class CatalogViewsTestCase(TestCase):
@@ -209,6 +209,30 @@ class LinkPreviewTestCase(TestCase):
     def test_category_page_titles_preview_with_category(self):
         resp = self.client.get('/the-fragile/')
         self.assertEqual(self.meta(resp, 'og:title'), 'The Fragile')
+
+    def test_category_page_previews_category_icon(self):
+        Category.objects.filter(tag='the-fragile').update(icon='categories/fragile.jpg')
+        resp = self.client.get('/the-fragile/')
+        self.assertEqual(
+            self.meta(resp, 'og:image'),
+            'http://testserver/media/categories/fragile.jpg',
+        )
+        self.assertEqual(self.meta(resp, 'twitter:card'), 'summary')
+
+    def test_report_pages_preview_report_icon(self):
+        Report.objects.create(
+            name='Items By Era', tag='era', model='Era', field='era', n_columns=1,
+            icon='reports/era.jpg',
+        )
+        era = Item.objects.get(pk=1).era
+        for path in ('/by-era/', f'/by-era/{era.pk}/'):
+            with self.subTest(path=path):
+                resp = self.client.get(path)
+                self.assertEqual(
+                    self.meta(resp, 'og:image'),
+                    'http://testserver/media/reports/era.jpg',
+                )
+                self.assertEqual(self.meta(resp, 'twitter:card'), 'summary')
 
 
 class ItemAdminTestCase(TestCase):
