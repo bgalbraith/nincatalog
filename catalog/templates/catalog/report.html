@@ -1,7 +1,10 @@
 {% extends 'catalog/base.html' %}
+{% load link_preview %}
 
 {% block title %}nincatalog.com - {{ report.name|lower }}{% endblock %}
 {% block og_title %}{{ report.name }}{% endblock %}
+{% block og_image %}<meta property="og:image" content="{% absolute_uri report.icon.url %}">
+    {{ block.super }}{% endblock %}
 
 {% block content %}
     {% include "catalog/header.html" with group=group selected=report %}

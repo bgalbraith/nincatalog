@@ -1,8 +1,11 @@
 {% extends 'catalog/base.html' %}
 {% load static %}
+{% load link_preview %}
 
 {% block title %}nincatalog.com - {{ listing.title }}{% endblock %}
 {% block og_title %}{{ listing.selected.name }}{% endblock %}
+{% block og_image %}<meta property="og:image" content="{% absolute_uri listing.selected.icon.url %}">
+    {{ block.super }}{% endblock %}
 
 {% block content %}
   {% include "catalog/header.html" with group=group selected=listing.selected %}
