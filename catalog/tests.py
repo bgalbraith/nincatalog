@@ -265,6 +265,29 @@ class ItemAdminTestCase(TestCase):
             self.item.music_labels.order_by('pk'),
         )
 
+    def test_changelist_distinguishes_items_with_same_display_name(self):
+        self.item.description = 'First <variant>'
+        self.item.catalog_number = 'TEST-001'
+        self.item.save()
+        other = self.item.duplicate()
+        other.description = 'Second variant'
+        other.catalog_number = 'TEST-002'
+        other.save()
+
+        self.assertEqual(str(self.item), str(other))
+        resp = self.get('/catalog/item/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('description', resp.context['cl'].list_display)
+        self.assertIn('catalog_number', resp.context['cl'].list_display)
+        self.assertIn('id', resp.context['cl'].list_display)
+        self.assertContains(resp, 'First &lt;variant&gt;')
+        self.assertContains(resp, 'Second variant')
+        self.assertContains(resp, 'TEST-001')
+        self.assertContains(resp, 'TEST-002')
+        for item in (self.item, other):
+            self.assertContains(resp, f'href="/catalog/item/{item.pk}/change/"')
+            self.assertContains(resp, f'<td class="field-id">{item.pk}</td>', html=True)
+
     def test_changelist_offers_duplicate_action(self):
         resp = self.get('/catalog/item/')
         self.assertEqual(resp.status_code, 200)

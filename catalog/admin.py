@@ -13,6 +13,7 @@ class ItemTrackInline(admin.TabularInline):
 
 
 class ItemAdmin(admin.ModelAdmin):
+    list_display = ['__str__', 'description', 'catalog_number', 'id']
     search_fields = ['name', 'artist__name']
     inlines = [
         ItemTrackInline,
